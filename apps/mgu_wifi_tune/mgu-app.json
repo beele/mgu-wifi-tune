@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "mgu_wifi_tune",
+  "version": "0.1.0",
+  "tree": "package",
+  "modules": [
+    "src/mgu_wifi_tune.js",
+    "src/wifi_tune_control.js"
+  ],
+  "sdk": [
+    "oap-sdk/src/core/OnlineApp.js",
+    "oap-sdk/src/logging/logging"
+  ],
+  "fastStart": true
+}

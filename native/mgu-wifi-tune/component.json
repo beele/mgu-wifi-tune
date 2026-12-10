@@ -1,0 +1,74 @@
+{
+  "id": "mgu-wifi-tune",
+  "kind": "tool",
+  "version": "0.1.0",
+  "license": "GPL-3.0-or-later",
+  "title": "MGU Wi-Fi Tune daemon",
+  "description": "Applies RAM-only NXP 88W9098 (moal) Wi-Fi tuning to p2p-wfd0-0 on boot and serves live status and controls to the MGU Wi-Fi Tune app.",
+  "requires": {
+    "mgu-deploy": "0.7.0"
+  },
+  "uninstallable": true,
+  "mguHmi": [
+    "ID7"
+  ],
+  "activate": [
+    "node",
+    "wifi_tuned.js",
+    "activate"
+  ],
+  "deactivate": [
+    "node",
+    "wifi_tuned.js",
+    "deactivate"
+  ],
+  "build": [
+    "make",
+    "target"
+  ],
+  "files": [
+    {
+      "path": "mgu-wifi-ioctl",
+      "from": "build/target/mgu-wifi-ioctl",
+      "mode": "0755"
+    },
+    {
+      "path": "wifi_tuned.js",
+      "from": "src/wifi_tuned.js",
+      "mode": "0644"
+    },
+    {
+      "path": "config.js",
+      "from": "src/config.js",
+      "mode": "0644"
+    },
+    {
+      "path": "moal.js",
+      "from": "src/moal.js",
+      "mode": "0644"
+    },
+    {
+      "path": "mgu-wifi-tune.conf",
+      "from": "mgu-wifi-tune.conf",
+      "mode": "0644"
+    }
+  ],
+  "units": [
+    {
+      "name": "mgu-wifi-tune.service",
+      "from": "systemd/mgu-wifi-tune.service"
+    }
+  ],
+  "enable": [
+    {
+      "unit": "mgu-wifi-tune.service",
+      "target": "multi-user.target"
+    }
+  ],
+  "recmgr": [
+    "mgu-wifi-tune"
+  ],
+  "restart": [
+    "mgu-wifi-tune.service"
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "schemaVersion": "1.3.0",
+  "containers": {
+    "1": {
+      "type": "state",
+      "name": "ST_OnlineApps_WifiTune",
+      "components": {
+        "10": {
+          "type": "title",
+          "name": "wtTitle",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "SID_WT_TITLE", "type": "StringId" } }
+          ]
+        },
+        "90": {
+          "type": "label",
+          "name": "wtHeadStatus",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "Status", "type": "Text" } }
+          ]
+        },
+        "20": {
+          "type": "label",
+          "name": "wtStatus",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "Status: Connecting\u2026", "type": "Text" } }
+          ]
+        },
+        "21": {
+          "type": "label",
+          "name": "wtHint",
+          "properties": {
+            "Visible": { "value": 0, "type": "UInt" },
+            "Focusable": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "", "type": "Text" } }
+          ]
+        },
+        "91": {
+          "type": "label",
+          "name": "wtHeadTweaks",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "Tweaks", "type": "Text" } }
+          ]
+        },
+        "30": {
+          "type": "checkBox",
+          "name": "wtTcpAck",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            {
+              "Text": { "value": "Disable TCP ACK dropping", "type": "Text" },
+              "eParam_RowSelected": { "value": false, "type": "Bool" }
+            }
+          ]
+        },
+        "31": {
+          "type": "dropDownMenu",
+          "name": "wtRxWin",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "cells": {
+            "HeaderText": { "value": "RX Block-Ack window", "type": "Text" },
+            "SelectedItem": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "ItemText": { "value": "16 (tuned)", "type": "Text" } },
+            { "ItemText": { "value": "32", "type": "Text" } },
+            { "ItemText": { "value": "64 (stock)", "type": "Text" } }
+          ]
+        },
+        "32": {
+          "type": "checkBox",
+          "name": "wtAmsdu",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            {
+              "Text": { "value": "Disable A-MSDU aggregation", "type": "Text" },
+              "eParam_RowSelected": { "value": false, "type": "Bool" }
+            }
+          ]
+        },
+        "33": {
+          "type": "button",
+          "name": "wtApply",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "Re-apply now", "type": "Text" } }
+          ]
+        },
+        "34": {
+          "type": "button",
+          "name": "wtReset",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "Restore stock defaults", "type": "Text" } }
+          ]
+        },
+        "92": {
+          "type": "label",
+          "name": "wtHeadDriver",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "Live driver", "type": "Text" } }
+          ]
+        },
+        "40": {
+          "type": "label",
+          "name": "wtLiveParams",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "Driver: \u2014", "type": "Text" } }
+          ]
+        },
+        "41": {
+          "type": "label",
+          "name": "wtAckDrops",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "TCP ACK drops: \u2014", "type": "Text" } }
+          ]
+        },
+        "42": {
+          "type": "label",
+          "name": "wtRxBa",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "Active RX BA: \u2014", "type": "Text" } }
+          ]
+        },
+        "43": {
+          "type": "label",
+          "name": "wtErrors",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "PHY errors: \u2014", "type": "Text" } }
+          ]
+        },
+        "44": {
+          "type": "label",
+          "name": "wtTraffic",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "Traffic: \u2014", "type": "Text" } }
+          ]
+        }
+      }
+    }
+  }
+}

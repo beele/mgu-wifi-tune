@@ -1,0 +1,7 @@
+.DS_Store
+._*
+release/out/
+native/mgu-wifi-tune/build/
+apps/mgu_wifi_tune/*.tgz
+apps/mgu_wifi_tune/package/javascript/
+*.o

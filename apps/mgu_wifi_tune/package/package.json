@@ -1,0 +1,45 @@
+{
+  "name": "mgu_wifi_tune",
+  "version": "0.1.0",
+  "description": "Applies and controls RAM-only NXP Wi-Fi tuning on iDrive 7 MGU to reduce Wireless Android Auto lag, frame drops and TCP ACK drops.",
+  "private": false,
+  "main": "javascript/runner.js",
+  "oapAppSettings": {
+    "maxDiskUsage": 10485760,
+    "cpuLimit": 30,
+    "memoryThresholdKB": 102400,
+    "priority": "PRIO_MEDIUM",
+    "visibility": "FOREGROUND",
+    "latencyClass": "FOREGROUND",
+    "loggingId": "WFTN",
+    "userLoginRequired": false,
+    "backgroundPriority": 150,
+    "someipManifest": "manifest.json"
+  },
+  "files": [
+    "config",
+    "rhmiData",
+    "package.json",
+    "npm-shrinkwrap.json",
+    "permissions.json",
+    "javascript",
+    "manifest.json",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "oap-sdk": "24.10.2"
+  },
+  "engines": {
+    "node": ">=8.7.0"
+  },
+  "keywords": [
+    "node",
+    "BMW",
+    "Online",
+    "ConnectedDrive"
+  ],
+  "author": "MGU Wi-Fi Tune",
+  "license": "GPL-3.0-or-later",
+  "mguLocalOnly": true
+}

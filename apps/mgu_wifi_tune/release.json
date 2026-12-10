@@ -1,0 +1,1 @@
+{ "build": "node tools/build.js", "requires": { "mgu-wifi-tune": "0.1.0" }, "uninstallable": true, "mguHmi": ["ID7"] }

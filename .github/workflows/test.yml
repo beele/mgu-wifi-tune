@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: test-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Ensure clang is installed
+        run: which clang || (sudo apt-get update && sudo apt-get install -y --no-install-recommends clang)
+
+      - name: Native tool build and tests
+        run: make -C native/mgu-wifi-tune test
+
+      - name: iDrive 7 app tests
+        run: |
+          node apps/mgu_wifi_tune/tools/test_control.js
+          node apps/mgu_wifi_tune/tools/test_page.js
+
+      - name: Reproducible release build check
+        run: node release/release.js check

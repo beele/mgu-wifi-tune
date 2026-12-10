@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=MGU Wi-Fi Tune: RAM-only NXP moal Wi-Fi tuning daemon for Wireless Android Auto
+RequiresMountsFor=/var/opt
+After=local-fs.target
+
+[Service]
+ExecStart=/usr/bin/node /var/opt/mgu-wifi-tune/current/wifi_tuned.js
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+Slice=standard.slice
+LimitCORE=1
+KillMode=mixed
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target
