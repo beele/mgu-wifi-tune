@@ -276,10 +276,17 @@ async function testDaemonAndSocketIpc() {
         assert.strictEqual(st3.live.rx_win_size, 64);
         assert.strictEqual(st3.live.rx_amsdu, 1);
 
-        // Simulate interface recreation (new ifindex + stock driver reset) -> reconcile re-applies
+        // Re-apply tuned settings
         client.write(JSON.stringify({ cmd: 'set', disable_tcp_ack_drop: true, rx_win_size: 16, disable_amsdu: true }) + '\n');
         await reader.next();
         await reader.next();
+
+        // Idle reconcile with unchanged ifindex must issue ZERO driver IOCTLs
+        const callsBeforeIdle = env.driver.calls.length;
+        daemon.reconcile('poll');
+        assert.strictEqual(env.driver.calls.length, callsBeforeIdle, 'idle reconcile must not touch moal driver when ifindex is unchanged');
+
+        // Simulate interface recreation (new ifindex + stock driver reset) -> reconcile re-applies
         env.driver.tcpackenh = 1;
         env.driver.addbapara = [65535, 64, 64, 1, 1];
         fs.writeFileSync(path.join(env.ifaceDir, 'ifindex'), '19\n');

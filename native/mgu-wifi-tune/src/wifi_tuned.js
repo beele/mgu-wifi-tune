@@ -100,7 +100,7 @@ function createDaemon(opts) {
     var pollTimer = null;
     var stopped = false;
 
-    var lastIfindex = null;
+    var appliedIfindex = null;
     var lastError = null;
     var lastNet = null;
     var rxRateBps = null;
@@ -172,12 +172,12 @@ function createDaemon(opts) {
         if (!hw.supported) {
             state = 'unsupported';
             reason = hw.reason;
-            lastIfindex = null;
+            appliedIfindex = null;
             rxBaChangedLive = false;
         } else if (!hw.present) {
             state = 'waiting';
             reason = hw.reason;
-            lastIfindex = null;
+            appliedIfindex = null;
             rxBaChangedLive = false;
         } else {
             live = moal.readParams(cfg.interface, moalOpts);
@@ -236,39 +236,54 @@ function createDaemon(opts) {
     function applyNow(why) {
         var hw = moal.probeHardware(cfg.interface, moalOpts);
         if (!hw.supported || !hw.present) {
-            lastIfindex = null;
+            appliedIfindex = null;
             lastError = null;
             return { ok: true, skipped: true, reason: hw.reason };
         }
         var res = moal.applySettings(cfg.interface, cfg, moalOpts);
         if (!res.ok) {
+            appliedIfindex = null;
             lastError = res.error;
             log('apply (' + why + ') failed on ' + cfg.interface + ': ' + res.error);
             return res;
         }
         lastError = null;
-        lastIfindex = hw.ifindex;
+        if (moal.paramsMatchConfig(res.live, cfg)) {
+            appliedIfindex = hw.ifindex;
+        } else {
+            appliedIfindex = null;
+        }
         log('applied (' + why + ') on ' + cfg.interface + ': tcpackenh=' + (cfg.disable_tcp_ack_drop ? 0 : 1) +
             ' rxwin=' + cfg.rx_win_size + ' amsdu=' + (cfg.disable_amsdu ? 0 : 1));
         return res;
     }
 
-    /* Check if interface appeared/recreated or drifted from config, and re-apply if so. */
-    function reconcile(why) {
+    /* Check if interface appeared/recreated and apply tweaks if needed.
+     * When idle (no UI connected) and appliedIfindex already matches the
+     * current sysfs ifindex, this does zero process spawns and zero moal
+     * firmware IOCTLs so Wireless AA traffic is never disturbed. */
+    function reconcile(why, forceCheck) {
         var hw = moal.probeHardware(cfg.interface, moalOpts);
         if (!hw.supported || !hw.present) {
-            if (lastIfindex !== null) {
+            if (appliedIfindex !== null) {
                 log(cfg.interface + ' removed');
-                lastIfindex = null;
+                appliedIfindex = null;
             }
             return;
         }
-        var isNew = hw.ifindex !== null && hw.ifindex !== lastIfindex;
+        var isNew = appliedIfindex === null || (hw.ifindex !== null && hw.ifindex !== appliedIfindex);
+        if (!isNew && !forceCheck) {
+            return;
+        }
+        if (isNew) {
+            applyNow(why + (hw.ifindex !== null ? ' (ifindex ' + hw.ifindex + ')' : ''));
+            return;
+        }
         var live = moal.readParams(cfg.interface, moalOpts);
-        if (isNew || !live.ok || !moal.paramsMatchConfig(live, cfg)) {
-            applyNow(isNew ? why + ' (new ifindex ' + hw.ifindex + ')' : why);
+        if (!live.ok || !moal.paramsMatchConfig(live, cfg)) {
+            applyNow(why);
         } else {
-            lastIfindex = hw.ifindex;
+            appliedIfindex = hw.ifindex;
             lastError = null;
         }
     }
@@ -276,9 +291,10 @@ function createDaemon(opts) {
     function schedulePoll() {
         clearInterval(pollTimer);
         if (stopped) return;
-        var interval = clients.size > 0 ? o.clientPollMs : o.idlePollMs;
+        var hasClients = clients.size > 0;
+        var interval = hasClients ? o.clientPollMs : o.idlePollMs;
         pollTimer = setInterval(function () {
-            reconcile('poll');
+            reconcile('poll', false);
             if (clients.size > 0) {
                 broadcast(buildStatus(true));
             }
@@ -289,7 +305,7 @@ function createDaemon(opts) {
     function scheduleReconcile(why) {
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(function () {
-            reconcile(why);
+            reconcile(why, false);
             if (clients.size > 0) {
                 broadcast(buildStatus(true));
             }
@@ -316,10 +332,20 @@ function createDaemon(opts) {
                 var parts = line.split(/\s+/);
                 /* "<new|del> <ifindex> <flags_hex> <ifname>" */
                 if (parts.length >= 4 && parts[3] === cfg.interface) {
+                    var evIfindex = parseInt(parts[1], 10);
+                    var evFlags = parseInt(parts[2], 16);
                     if (parts[0] === 'new') {
+                        /* Ignore carrier/operstate churn once already applied for this ifindex,
+                         * and wait for IFF_UP (0x1) before applying to a freshly created interface. */
+                        if (appliedIfindex !== null && evIfindex === appliedIfindex) {
+                            continue;
+                        }
+                        if (isFinite(evFlags) && (evFlags & 1) === 0) {
+                            continue;
+                        }
                         scheduleReconcile('netlink');
                     } else if (parts[0] === 'del') {
-                        lastIfindex = null;
+                        appliedIfindex = null;
                         if (clients.size > 0) broadcast(buildStatus(true));
                     }
                 }
